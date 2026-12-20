@@ -4,15 +4,15 @@
 >
 > Refreshed: 2026-12-20
 >
-> GitHub main checked this round: `668182ecbde0757d8cda3cb771d4efa26d5b9318`.
+> GitHub main checked this round: `2b231039970a96546ace7f935fde97f9d72dd78a`.
 >
-> Active maintenance branch: `fix/dependency-smoke-trigger`, created from the GitHub main commit above. Tag `v0.1.0-rc.1` points to `463437c2f8e8889aed3e9fa0dc5014cb903cf67d`; release publication state was not revalidated in this local maintenance pass.
+> Active maintenance branch: `fix/dependency-smoke-trigger`, pushed to the GitHub main commit above. Tag `v0.1.0-rc.1` points to `463437c2f8e8889aed3e9fa0dc5014cb903cf67d`; release publication state was not revalidated in this local maintenance pass.
 >
 > This page is the current resume point. Revalidate entries against code before changing behavior. Product capability status lives in `feature-roadmap.md`.
 
 ## Resume Summary
 
-Current maintenance replaces the unconditional weekly dependency smoke with manual dispatch plus path-filtered `main` pushes. It also fixes the macOS packaged-tool test fixture so the application and reference payloads are sibling directories, matching the real workflow and preserving the one-manifest invariant. Local static and Python checks pass; the pushed workflow run remains the native source of truth.
+Current maintenance replaces the unconditional weekly dependency smoke with manual dispatch plus path-filtered `main` pushes. It also fixes the macOS packaged-tool test fixture so the application and reference payloads are sibling directories, makes the Desktop tests independent of the runner's host path and UI environment, preserves History timestamps deterministically, and keeps dependency failure diagnostics readable when an exception has no message. Local tests pass. Native dependency smoke [run 50620084502](https://github.com/Axiaobo7788/Seal-Desktop/actions/runs/50620084502) on exact SHA `2b231039970a96546ace7f935fde97f9d72dd78a` passed Windows x64 and Linux x64; both macOS architectures passed source tests and all storage self-checks, then failed the real FFmpeg download with `ConnectException` against OSXExperts.
 
 Core Desktop functionality is considered mature enough for the first release candidate. This freeze is limited to localization correctness, release-facing wording, version correctness and low-level regressions already visible in the RC. Playlist item selection, true multi-URL tasks, Saved URLs, History bulk actions, automatic application updates and private-directory semantics remain Planned or Deferred rather than release blockers.
 
@@ -74,7 +74,9 @@ The branch already contains the earlier Temurin/Bash/matrix repairs. This round 
 
 The dependency smoke is now manually dispatchable and runs automatically when relevant Desktop, Shared, dependency-script or Gradle files reach `main`; the unconditional weekly schedule was removed. This keeps final-SHA and dependency-policy changes covered without spending four native runners every week. Upstream download drift with no repository change must be checked through `workflow_dispatch` before a release or when dependency availability is suspected.
 
-The Actions API returned zero runs for `chore/agent-governance-refresh`. The available connector is read-only, this shell has neither `gh` nor an Actions token, and the available browser is logged out. No workflow was dispatched. GitHub fetch succeeded; GitLab fetch failed for missing shell credentials. No merge, release, force-push or user-data replacement occurred.
+The first push-triggered run, [50617445880](https://github.com/Axiaobo7788/Seal-Desktop/actions/runs/50617445880), exposed host-dependent resource/path tests and nondeterministic History timestamp serialization. Those defects were reproduced or traced and repaired rather than skipped. The follow-up run `50620084502` proves the repaired tests and storage contracts on all four runners. It also preserves a separate real blocker: the current macOS self-host FFmpeg/FFprobe source is unreachable from both GitHub macOS runner architectures. Do not weaken that failure into a passing smoke; replacing the binary source requires an explicit provenance and licensing review.
+
+The maintenance commits were fast-forward pushed to GitHub `main`; no merge commit, release, tag change, force-push or user-data replacement occurred. GitHub fetch and Actions evidence access succeeded. The configured GitLab fetch still lacks shell credentials and was not used as release evidence.
 
 Local Linux x64 package work on 2026-10-19 produced both negative and positive evidence:
 
@@ -86,7 +88,7 @@ Local Linux x64 package work on 2026-10-19 produced both negative and positive e
 
 Action:
 
-- run the updated dependency smoke on Windows x64, Linux x64, macOS x64 and macOS arm64;
+- review and replace or restore the macOS FFmpeg/FFprobe source, then rerun both macOS dependency-smoke jobs;
 - run the updated macOS package workflow for both architectures and inspect Lite app plus installed PKG launch separately from JDK setup;
 - keep OS/architecture results separate;
 - record new run links/results here, not as timeless claims in project memory.
