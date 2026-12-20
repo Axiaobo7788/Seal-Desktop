@@ -43,7 +43,7 @@ object DesktopAuxiliaryDownloader {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            onLog(AndroidStrings.format("desktop_dependency_update_failed", e.message.orEmpty()))
+            onLog(AndroidStrings.format("desktop_dependency_update_failed", dependencyFailureMessage(e)))
             return@withContext false
         }
     }
@@ -109,7 +109,7 @@ object DesktopAuxiliaryDownloader {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            onLog(AndroidStrings.format("desktop_dependency_setup_error", e.message.orEmpty()))
+            onLog(AndroidStrings.format("desktop_dependency_setup_error", dependencyFailureMessage(e)))
             return@withContext false
         }
     }
@@ -301,6 +301,12 @@ internal suspend fun retryDependencyTransfer(
         }
     }
 }
+
+internal fun dependencyFailureMessage(error: Throwable): String =
+    generateSequence(error) { it.cause }
+        .mapNotNull { cause -> cause.message?.trim()?.takeIf(String::isNotBlank) }
+        .lastOrNull()
+        ?: error.javaClass.simpleName.ifBlank { error.javaClass.name }
 
 internal data class PortableDependencySelection(
     val ytDlp: Boolean,

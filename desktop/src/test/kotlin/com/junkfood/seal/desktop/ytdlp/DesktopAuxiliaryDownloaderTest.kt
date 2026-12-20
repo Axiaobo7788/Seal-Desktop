@@ -36,16 +36,20 @@ class DesktopAuxiliaryDownloaderTest {
 
     @Test
     fun `linux app-private directory honors absolute XDG data home`() {
+        val dataHome =
+            Path.of(System.getProperty("java.io.tmpdir"))
+                .toAbsolutePath()
+                .resolve("seal-xdg-data-test")
         val directory =
             DesktopDependencyPaths.defaultAppPrivateDirectory(
                 isWindows = false,
                 isMac = false,
                 userHome = "/home/tester",
-                xdgDataHome = "/data/tester",
+                xdgDataHome = dataHome.toString(),
                 localAppData = null,
             )
 
-        assertEquals(Path.of("/data/tester/Seal/bin"), directory)
+        assertEquals(dataHome.resolve("Seal/bin"), directory)
     }
 
     @Test
@@ -84,6 +88,14 @@ class DesktopAuxiliaryDownloaderTest {
         assertEquals(listOf(setOf("ffmpeg"), setOf("ffprobe")), intel.map { it.tools })
         assertTrue(intel.all { "intel" in it.url })
         assertTrue(arm.all { "arm" in it.url })
+    }
+
+    @Test
+    fun `dependency failures retain a readable cause`() {
+        val nested = IOException("network unavailable")
+
+        assertEquals("network unavailable", dependencyFailureMessage(IllegalStateException(nested)))
+        assertEquals("IllegalStateException", dependencyFailureMessage(IllegalStateException()))
     }
 
     @Test

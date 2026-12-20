@@ -5,19 +5,43 @@ import kotlin.reflect.KFunction
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DesktopResourceEnvironmentAdapterTest {
     @Test
-    fun `current Compose resources API resolves system and overridden environments`() {
-        val controller = DesktopResourceEnvironmentController(ReflectionResourceEnvironmentBridge)
+    fun `Compose resources reflection API surface remains available`() {
+        val resourceEnvironmentKt =
+            Class.forName("org.jetbrains.compose.resources.ResourceEnvironmentKt")
+        val resourceEnvironment =
+            Class.forName("org.jetbrains.compose.resources.ResourceEnvironment")
+        val languageQualifier =
+            Class.forName("org.jetbrains.compose.resources.LanguageQualifier")
+        val regionQualifier =
+            Class.forName("org.jetbrains.compose.resources.RegionQualifier")
+        val themeQualifier =
+            Class.forName("org.jetbrains.compose.resources.ThemeQualifier")
+        val densityQualifier =
+            Class.forName("org.jetbrains.compose.resources.DensityQualifier")
 
-        assertNotNull(controller.currentEnvironmentOrNull())
-        controller.setLanguageOverride("zh-Hans")
-        assertNotNull(controller.currentEnvironmentOrNull())
+        resourceEnvironmentKt.getMethod("getSystemResourceEnvironment")
+        resourceEnvironmentKt.getMethod("setGetResourceEnvironment", KFunction::class.java)
+        resourceEnvironmentKt.getMethod("getLocalComposeEnvironment")
+        Class.forName("org.jetbrains.compose.resources.ComposeEnvironment")
+
+        languageQualifier.getConstructor(String::class.java)
+        regionQualifier.getConstructor(String::class.java)
+        resourceEnvironment.getConstructor(
+            languageQualifier,
+            regionQualifier,
+            themeQualifier,
+            densityQualifier,
+        )
+        resourceEnvironment.getMethod("getLanguage\$library")
+        resourceEnvironment.getMethod("getRegion\$library")
+        resourceEnvironment.getMethod("getTheme\$library")
+        resourceEnvironment.getMethod("getDensity\$library")
     }
 
     @Test

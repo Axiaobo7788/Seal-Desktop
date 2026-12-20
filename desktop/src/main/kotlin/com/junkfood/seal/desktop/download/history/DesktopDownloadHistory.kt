@@ -78,6 +78,8 @@ private val historyJson =
     Json {
         prettyPrint = true
         ignoreUnknownKeys = true
+        // Dynamic timestamp defaults are not stable values and must never be omitted.
+        encodeDefaults = true
     }
 
 @Serializable

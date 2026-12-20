@@ -61,18 +61,19 @@ class DesktopStoragePathsTest {
 
     @Test
     fun `linux uses XDG state cache and data roots`() {
+        val root = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath().resolve("seal-xdg-test")
         val layout = resolveDesktopAppPathLayout(
             environment(
-                xdgStateHome = " /xdg/state ",
-                xdgCacheHome = "/xdg/cache",
-                xdgDataHome = "/xdg/data",
+                xdgStateHome = " ${root.resolve("state")} ",
+                xdgCacheHome = root.resolve("cache").toString(),
+                xdgDataHome = root.resolve("data").toString(),
             )
         )
 
-        assertEquals(Path.of("/xdg/state/seal"), layout.stateDirectory)
-        assertEquals(Path.of("/xdg/cache/seal"), layout.cacheDirectory)
-        assertEquals(Path.of("/xdg/data/Seal"), layout.dataDirectory)
-        assertEquals(Path.of("/xdg/data/Seal/bin"), layout.auxiliaryBinariesDirectory)
+        assertEquals(root.resolve("state/seal"), layout.stateDirectory)
+        assertEquals(root.resolve("cache/seal"), layout.cacheDirectory)
+        assertEquals(root.resolve("data/Seal"), layout.dataDirectory)
+        assertEquals(root.resolve("data/Seal/bin"), layout.auxiliaryBinariesDirectory)
     }
 
     @Test
