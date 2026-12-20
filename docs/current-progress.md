@@ -2,15 +2,17 @@
 
 > Role: short current-state page for resuming work.
 >
-> Refreshed: 2026-10-20
+> Refreshed: 2026-12-20
 >
-> GitHub main checked this round: `c34e88e7d1d02d5eaec8a5234b83231979bed58e`.
+> GitHub main checked this round: `668182ecbde0757d8cda3cb771d4efa26d5b9318`.
 >
-> Active release branch: `release/0.1.0-rc.1`, created from GitHub `origin/main` at the reviewed baseline above. The target user-visible version is `0.1.0-rc.1`. No tag, GitHub Release, merge or push is part of this preparation task.
+> Active maintenance branch: `fix/dependency-smoke-trigger`, created from the GitHub main commit above. Tag `v0.1.0-rc.1` points to `463437c2f8e8889aed3e9fa0dc5014cb903cf67d`; release publication state was not revalidated in this local maintenance pass.
 >
 > This page is the current resume point. Revalidate entries against code before changing behavior. Product capability status lives in `feature-roadmap.md`.
 
 ## Resume Summary
+
+Current maintenance replaces the unconditional weekly dependency smoke with manual dispatch plus path-filtered `main` pushes. It also fixes the macOS packaged-tool test fixture so the application and reference payloads are sibling directories, matching the real workflow and preserving the one-manifest invariant. Local static and Python checks pass; the pushed workflow run remains the native source of truth.
 
 Core Desktop functionality is considered mature enough for the first release candidate. This freeze is limited to localization correctness, release-facing wording, version correctness and low-level regressions already visible in the RC. Playlist item selection, true multi-URL tasks, Saved URLs, History bulk actions, automatic application updates and private-directory semantics remain Planned or Deferred rather than release blockers.
 
@@ -51,7 +53,7 @@ Earlier inspected native packaging evidence at the then-current main baseline (`
 - [Linux x64 portable/package run 32002024745](https://github.com/Axiaobo7788/Seal-Desktop/actions/runs/32002024745): success;
 - [macOS package run 32002024659](https://github.com/Axiaobo7788/Seal-Desktop/actions/runs/32002024659): arm64 failed at `Smoke test Lite app and installed PKG`; x64 was canceled by that matrix failure.
 
-The latest scheduled dependency smoke inspected this round is [run 36698411228](https://github.com/Axiaobo7788/Seal-Desktop/actions/runs/36698411228), dated 2026-09-30, on **main at `2a7d1c45`**, not the active branch:
+The last historical scheduled dependency smoke inspected in this record is [run 36698411228](https://github.com/Axiaobo7788/Seal-Desktop/actions/runs/36698411228), dated 2026-09-30, on **main at `2a7d1c45`**, not the active branch:
 
 | Platform | Actual evidence | Classification |
 | --- | --- | --- |
@@ -69,6 +71,8 @@ The branch already contains the earlier Temurin/Bash/matrix repairs. This round 
 - native dependency smoke now runs the complete Desktop and Shared Desktop tests plus json/dual/sqlite self-checks on each runner;
 - Lite/Full app images and installed/extracted packages validate absence of tools or actual SHA256, version and build-commit provenance respectively;
 - Windows smoke no longer silently substitutes a BAT for a requested EXE; Linux Full DEB gained the same extracted-package startup check as Lite.
+
+The dependency smoke is now manually dispatchable and runs automatically when relevant Desktop, Shared, dependency-script or Gradle files reach `main`; the unconditional weekly schedule was removed. This keeps final-SHA and dependency-policy changes covered without spending four native runners every week. Upstream download drift with no repository change must be checked through `workflow_dispatch` before a release or when dependency availability is suspected.
 
 The Actions API returned zero runs for `chore/agent-governance-refresh`. The available connector is read-only, this shell has neither `gh` nor an Actions token, and the available browser is logged out. No workflow was dispatched. GitHub fetch succeeded; GitLab fetch failed for missing shell credentials. No merge, release, force-push or user-data replacement occurred.
 

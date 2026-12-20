@@ -2,8 +2,18 @@ name: desktop-dependency-download-smoke
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "23 3 * * 3"
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/desktop_dependency_smoke.yml"
+      - ".github/scripts/**"
+      - "desktop/**"
+      - "shared/**"
+      - "buildSrc/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle/**"
+      - "gradle.properties"
 
 permissions:
   contents: read

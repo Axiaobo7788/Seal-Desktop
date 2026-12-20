@@ -11,7 +11,8 @@ class PackagedToolsTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = pathlib.Path(self.temp.name)
+        self.root = pathlib.Path(self.temp.name) / "app"
+        self.root.mkdir()
 
     def full(self, root=None, platform="test", payload=b"synthetic binary"):
         root = root or self.root
